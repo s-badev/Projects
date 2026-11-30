@@ -1,144 +1,481 @@
-# BookBuddy · Читалня и лична библиотека
+# 📖 BookBuddy — Bulgarian Reading Diary & Personal Library
 
-BookBuddy е уеб приложение за личен каталог на книги, читателски дневник със статистическа обсерватория и годишен редакционен брой („Читалня нощем“). Работи изцяло в браузъра с чист HTML, CSS и преносим JavaScript — без фреймуърк, без bundler, без регистрация и без външни runtime зависимости.
+<p>
+  <a href="https://bookbuddy-bg.netlify.app/">
+    <img src="https://img.shields.io/badge/Live%20Demo-Open%20Web%20App-00C7B7?style=for-the-badge&logo=netlify&logoColor=white" alt="Live Demo" />
+  </a>
+  <a href="https://bookbuddy-bg.netlify.app/index.html?demo=1">
+    <img src="https://img.shields.io/badge/Demo%20Library-Try%20with%20Sample%20Data-6D28D9?style=for-the-badge" alt="Demo Library" />
+  </a>
+</p>
 
----
+[![HTML5](https://img.shields.io/badge/HTML5-Semantic-E34F26?logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
+[![CSS3](https://img.shields.io/badge/CSS3-Grid%20%C2%B7%20Container%20Queries%20%C2%B7%203D-1572B6?logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
+[![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla%20ES6%2B-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![SVG Charts](https://img.shields.io/badge/SVG-Hand--built%20Charts-FFB13B?logo=svg&logoColor=black)](#-journal--statistics-observatory)
+[![Google Books](https://img.shields.io/badge/Google%20Books-Cover%20Search-4285F4?logo=google&logoColor=white)](#-cover-search)
+[![Open Library](https://img.shields.io/badge/Open%20Library-Covers%20by%20ISBN-2C5282)](#-cover-search)
+[![PWA](https://img.shields.io/badge/Service%20Worker-Offline%20Cache-5A0FC8?logo=pwa&logoColor=white)](#-offline-and-demo-mode)
+[![Tests](https://img.shields.io/badge/Node%20Test%20Runner-30%20passing-339933?logo=node.js&logoColor=white)](#-tests)
+[![Netlify](https://img.shields.io/badge/Netlify-Deployed-00C7B7?logo=netlify&logoColor=white)](https://www.netlify.com/)
+[![Status](https://img.shields.io/badge/Status-Release%20Candidate-brightgreen)](#-project-status)
 
-## Изгледи от приложението
+**BookBuddy** is a Bulgarian reading diary and personal library that runs entirely in the browser. You keep your own bookshelf, log reading sessions, follow a weekly goal and a reading streak, explore your year in hand-built SVG charts and close the year with an editorial annual issue.
 
-### 1. Начална страница („В момента четеш“, 3D том, седмична цел, Предизвикателства и Топ 5)
-![Начална страница на BookBuddy](readme-ai-project/docs/shots/home-after-1440-light.png)
+It is built with **plain HTML, CSS and vanilla JavaScript**: no framework, no bundler, no `npm install`, no account and no backend. Data lives in `localStorage`, a **service worker** keeps the app available offline, **Google Books** and **Open Library** provide real covers, and the statistics module is covered by **Node.js unit tests**.
 
-### 2. Дневник и статистическа обсерватория (Годишна карта, Пръстен на серията, Хоризонт и Читателски записки)
-![Дневник и статистика в тъмна тема](readme-ai-project/docs/shots/journal-after-1440-dark.png)
-
-### 3. Лична библиотека и форма за добавяне/редакция на книга
-![Форма за добавяне на книга](readme-ai-project/docs/shots/polish-form-after-1440-light.png)
-
----
-
-## Реализирана функционалност
-
-- **Начало (`#home`)**:
-  - Редакционна шапка с текущ месец и колофон („Читалня нощем“).
-  - Кинетично серифно заглавие на текущо четената книга (`setKineticText` в `src/motion.js`) с пълна поддръжка на екранни четци и `prefers-reduced-motion: reduce`.
-  - Триизмерен том (`.volume`) с типографска корица от мокъпа v4 (14 тематични геометрични орнамента в CSS), лента-отметка (`.bookmark`), чиято дължина следва процента прочетени страници (`--read`), и плавен 3D наклон при движение на показалеца.
-  - Голяма типографска седмична цел (`#weeklyGoal`), текуща серия в дни (`#homeStreakValue`), секция „Предизвикателства“ („Седмичен спринт“ и „Серия 14 дни“) и класация „Топ 5“ най-четени книги по реално прочетени страници.
-- **Моята библиотека (`#books`, `src/shelf.js`)**:
-  - [Дървен шкаф по одобрения прототип](readme-ai-project/docs/mock/bookbuddy_shelf_prototype.html) с три групи: „Чета сега“, „Прочетени“ и „За четене“. Името и авторът определят вида, цвета, височината и наклона на гръбчето. Броят страници определя дебелината (22–64 px).
-  - На широк екран книгите се подреждат до края на рафта и продължават на нов ред. До 700 px всеки рафт се превърта хоризонтално. Последно четената книга е с корицата напред, а при поне 10 видими прочетени книги трите най-стари образуват купчина.
-  - Един Tab стоп на запълнен рафт. Стрелките наляво и надясно, Home и End избират книга. Enter, Space и клик отварят двустранния преглед с корица, бележки и сесии.
-  - Търсене по заглавие или автор, статус и сортиране. [Търсене и избор на корица във формата](readme-ai-project/docs/COVERS.md) през Google Books и Open Library.
-  - Рафтът зарежда Inter и Source Serif 4 с кирилица от Google Fonts (външна заявка) и има системни резервни шрифтове.
-- **Дневник и статистическа обсерватория (`#journal`, `src/stats.js`, `src/main.js`)**:
-  - **I · Годишна карта на четенето (`#journalYearMap`)**: ръчно генерирана SVG карта по дни за цялата година (52–53 седмици × 7 дни) на тъмна сцена („Календарно съзвездие“) с 5 нива на интензитет, разграничени едновременно по размер, форма (точка, квадрат, вътрешно ядро, ромб) и контраст, плюс скрита таблица по месеци за екранни четци.
-  - **II · Пръстен на серията (`#journalGoalRing`)**: двоен концентричен SVG пръстен (външна дъга за седмичната цел, вътрешна дъга за дневния пулс спрямо `седмична цел / 7`) с текущата серия (`#streakValue`) в центъра и таблица с показатели (седмична цел, дневен пулс, най-дълга серия).
-  - **III · Месечен ритъм и пулс на сесиите (`#journalMonthlyChart`)**: комбинирана SVG графика с 12-месечен профил на прочетените страници и долен ред с вертикални импулси за последните 24 сесии, придружена от акценти за **най-силен месец**, **средно страници на сесия** и **средно страници на активен ден**.
-  - **Литературен профил — Най-четени автори (`#journalAuthorsChart`)**: хоризонтална SVG класация на водещите до 6 автори по страници от сесии с ромбовидни и кръгли маркери.
-  - **IV · Читателски записки (`#activityFeed`)**: редакционна хроника на сесиите с дата в полето, курсивна бележка с вертикална линия, контекст за книгата и действия „Редактирай“ / „Изтрий“. При празен дневник се показва илюстрирана сцена с пряк бутон за първа сесия.
-- **Годишен брой (`#issue`, `src/issue.js`)**:
-  - Избор на година, обобщени фигури за страници от сесии (форматирани по `bg-BG` с интервал за хиляди, напр. `4 493`), завършени книги, най-дълга серия, най-четен автор, най-силен месец и хронологичен указател на потвърдено завършените книги.
-- **Форма за книга (`form.html`, `src/form.js`, `src/utils/validate.js`)**:
-  - Добавяне и редактиране на книга (`form.html?id=<bookId>`) с валидация на заглавие, автор, общо страници, текуща страница, ISBN-10/ISBN-13 и бележка до 300 символа с брояч в реално време.
-- **Демо режим (`?demo=1`) и офлайн кеш (`sw.js`)**:
-  - Отварянето на `index.html?demo=1` или `form.html?demo=1` пренасочва всички операции през `sessionStorage` (`src/utils/appStorage.js`), без да променя личната библиотека в `localStorage`.
-  - Service Worker (`readme-ai-project/sw.js`) кешира статичните ресурси (`bookbuddy-v2`) за офлайн достъп.
+The visual direction is called **„Читалня нощем“** (“Reading room at night”): an editorial serif layout, a 3D book, a wooden bookshelf and a dark observatory for the statistics. The user-facing UI is Bulgarian; the code and this documentation are English-friendly for technical review.
 
 ---
 
-## Технологичен стек и архитектура
+## 🌐 Live Demo
 
-- **Езици и среда**: Чист HTML5, CSS3 (custom properties, CSS Grid, container queries, 3D transforms, native `<dialog>` и Popover API `popover="manual"`) и Vanilla JavaScript (ES6+), зареждан чрез класически `<script>` тагове.
-- **Съхранение на данни (`src/utils/appStorage.js`)**:
-  - Лична библиотека: `localStorage`
-  - Демо библиотека (`?demo=1`): `sessionStorage`
-  - Ключове:
-    - `bookbuddy_books` — масив от книги (`BookRepo`)
-    - `bookbuddy_reading_logs` — масив от читателски сесии (`LogRepo`)
-    - `bookbuddy_settings` — настройки за седмична цел и минимум страници за ден от серията (`SettingsRepo`)
-    - `bookbuddy_challenges` — състояние на читателските предизвикателства (`ChallengeRepo`)
-    - `bookbuddy_theme` — избрана тема (`light`, `dark`, `system`)
-    - `bookbuddy_demo_initialized` — флаг за заредени примерни данни в демо сесията
+| Page                     | URL                                                        |
+| ------------------------ | ---------------------------------------------------------- |
+| Web app                  | https://bookbuddy-bg.netlify.app/                          |
+| Demo library (sample data) | https://bookbuddy-bg.netlify.app/index.html?demo=1       |
+| Add a book               | https://bookbuddy-bg.netlify.app/form.html                 |
+
+`?demo=1` loads a full sample library in `sessionStorage`, so reviewers can click everything without touching a real personal library.
 
 ---
 
-## Структура на проекта
+## 🖼️ Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="readme-ai-project/docs/shots/integ-home-1440-light.png" alt="Home: currently reading, 3D book, weekly goal" /><br /><sub><b>Home</b> — currently reading, 3D book, weekly goal, streak</sub></td>
+    <td width="50%"><img src="readme-ai-project/docs/shots/integ-journal-1440-light.png" alt="Journal and statistics observatory" /><br /><sub><b>Journal</b> — year map, streak ring, monthly rhythm</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="readme-ai-project/docs/shots/integ-details-1440-dark.png" alt="Book details dialog in dark theme" /><br /><sub><b>Book details</b> — progress, notes and sessions (dark theme)</sub></td>
+    <td width="50%"><img src="readme-ai-project/docs/shots/integ-issue-1440-light.png" alt="Annual issue" /><br /><sub><b>Annual issue „Брой 2026“</b> — the year in numbers</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="readme-ai-project/docs/shots/covers-form-1440-dark.png" alt="Add book form with cover search" /><br /><sub><b>Add a book</b> — search by title or author, real covers</sub></td>
+    <td width="50%"><img src="readme-ai-project/docs/shots/integ-home-390-dark.png" alt="Mobile home in dark theme" width="220" /><br /><sub><b>Mobile</b> — 390 px, dark theme</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="readme-ai-project/docs/shots/shelf-1440-dark-demo.jpg" alt="Approved shelf prototype and the implemented wooden bookshelf" /><br />
+  <sub><b>My Library</b> — approved prototype (left) and the implemented wooden bookshelf (right)</sub>
+</p>
+
+---
+
+## ✨ Highlights
+
+* 📚 **Wooden bookshelf** with three shelves — Reading, Finished, To read — where title and author decide the spine style, color, height and tilt, and page count decides the thickness.
+* 📖 **3D book on the home page** with a typographic cover and a bookmark ribbon that grows with the percentage read.
+* ✍️ **Reading sessions** by date and pages, with notes, edit and delete.
+* 🎯 **Weekly goal, daily pulse and streak** with a configurable minimum of pages per day.
+* 🏆 **Challenges** („Седмичен спринт“, „Серия 14 дни“) and a **Top 5** of most-read books.
+* 🌌 **Statistics observatory**: year map, streak ring, monthly rhythm, session pulse and most-read authors, all hand-built SVG.
+* 🗞️ **Annual issue**: pages read, finished books, longest streak, top author, strongest month and an index of finished books.
+* 🔎 **Real covers** from Google Books and Open Library, with a typographic fallback cover.
+* 🌓 **Light, dark and system theme**, AA contrast and `prefers-reduced-motion` support everywhere.
+* ⌨️ **Keyboard-first shelf**: one Tab stop, arrows, Home and End, Enter to open a book.
+* 📴 **Offline support** through a service worker.
+* 🧪 **Demo mode** with sample data isolated in `sessionStorage`.
+* ✅ **30 automated tests** for statistics, covers, shelf layout, sessions, markup safety and the service worker.
+
+---
+
+## 🧭 Application Flow
+
+```mermaid
+flowchart TD
+  A[Visitor opens BookBuddy] --> B{Demo mode?}
+  B -- "?demo=1" --> C[Sample library in sessionStorage]
+  B -- No --> D[Personal library in localStorage]
+  C --> E[Home]
+  D --> E
+  E --> F[Currently reading + 3D book]
+  E --> G[Weekly goal, streak, challenges, Top 5]
+  E --> H[My Library shelf]
+  H --> I[Book details dialog]
+  I --> J[Log a reading session]
+  J --> K[Progress, streak and stats update]
+  K --> L[Journal and statistics observatory]
+  K --> M[Annual issue]
+  H --> N[Add or edit a book]
+  N --> O[Cover search: Google Books, Open Library]
+  O --> P[Validated save]
+  P --> H
+```
+
+---
+
+## 📋 Project Description
+
+**BookBuddy** answers two simple questions: *what am I reading* and *how much have I read*.
+
+You add books by title, author or ISBN, pick a real cover, then log every reading session with the pages you read and an optional note. BookBuddy turns those sessions into progress, a streak, weekly and daily goals, challenges and a full year of statistics.
+
+The project started as a simple reading tracker and was redesigned step by step into a reading room: an editorial home page, a realistic bookshelf, a statistics observatory and an annual issue. Every redesign step was built on a feature branch, checked at 390, 1024 and 1440 px in both themes, and merged into `main`.
+
+### „Читалня нощем“ visual design
+
+The design follows an approved visual mockup (`docs/mock/bookbuddy_mockup_v4.html`) and a separate approved shelf prototype (`docs/mock/bookbuddy_shelf_prototype.html`). Both are treated as exact targets, not inspiration. The home page uses large kinetic serif titles, the library is a dark wooden bookcase, and the statistics live on a night-sky “calendar constellation”.
+
+---
+
+## 🖥️ Implemented Screens
+
+* Home (`#home`)
+* My Library shelf (`#books`)
+* Book details dialog
+* Journal and statistics observatory (`#journal`)
+* Annual issue (`#issue`)
+* Add book (`form.html`)
+* Edit book (`form.html?id=<bookId>`)
+* Log / edit reading session dialog
+* Settings (weekly goal, streak minimum, theme)
+* Empty states for home and journal
+
+---
+
+## 🚀 Key Features
+
+### 🏠 Home
+
+* Editorial header with current month and colophon.
+* Kinetic serif title of the book you are reading (`setKineticText` in `src/motion.js`), fully accessible to screen readers.
+* 3D volume with a typographic cover (14 geometric CSS ornaments), a bookmark ribbon driven by `--read`, and a soft tilt on pointer move.
+* Large typographic weekly goal, current streak in days, challenges and a Top 5 by pages actually read.
+
+### 📚 My Library
+
+* Wooden bookcase with three shelves: „Чета сега“, „Прочетени“, „За четене“.
+* Spine style, color, height and tilt come from title and author; thickness (22–64 px) comes from the page count.
+* Wide screens wrap books to new rows; under 700 px each shelf scrolls horizontally.
+* The most recently read book faces cover-out; with 10+ finished books the three oldest form a stack.
+* Search by title or author, filter by status, sort.
+* Two-sided book preview with cover, notes and sessions.
+
+### 🌌 Journal & Statistics Observatory
+
+* **I · Year map** — SVG map of every day of the year (52–53 weeks × 7 days) with 5 intensity levels, separated by size, shape and contrast, plus a hidden table by month for screen readers.
+* **II · Streak ring** — two concentric SVG rings: weekly goal outside, daily pulse inside, current streak in the center.
+* **III · Monthly rhythm and session pulse** — 12-month pages profile plus pulses for the last 24 sessions, with strongest month, average pages per session and per active day.
+* **Literary profile** — top 6 authors by pages read.
+* **IV · Reading notes** — editorial chronicle of sessions with edit and delete, and an illustrated empty state.
+
+### 🗞️ Annual Issue
+
+* Year selector.
+* Pages from sessions (formatted for `bg-BG`, e.g. `4 493`), finished books, longest streak, most-read author, strongest month.
+* Chronological index of confirmed finished books.
+
+### 🔎 Cover Search
+
+* „Търси книга по заглавие или автор“ suggests editions from **Google Books** and **Open Library**.
+* A selection fills title, author, ISBN and page count when the provider has them.
+* Covers load lazily, without HTTP referrer, in a reserved 2:3 box; a local typographic cover is shown while loading or on error.
+* Only HTTPS cover URLs from allowed hosts are saved.
+* 300 ms debounce, shared in-flight requests, 6 s timeout, one retry on 429/5xx, and a `localStorage` cache of up to 200 results for 30 days.
+
+### 📝 Book Form
+
+* Add and edit books with validation for title, author, total pages, current page, ISBN-10 / ISBN-13 and a 300-character note with a live counter.
+* Bulgarian validation messages.
+
+---
+
+## 📴 Offline and Demo Mode
+
+| Mode            | Behavior                                                                          |
+| --------------- | --------------------------------------------------------------------------------- |
+| Personal        | Books, sessions, goals, challenges and theme are stored in `localStorage`         |
+| Demo (`?demo=1`) | A sample library is loaded into `sessionStorage`; the personal library is untouched |
+| Offline         | `sw.js` caches the app files (`bookbuddy-static-*`) and serves them without network |
+
+---
+
+## 🗃️ Data Model
+
+```mermaid
+erDiagram
+  BOOK ||--o{ READING_LOG : has
+  SETTINGS ||--o{ READING_LOG : "goal and streak rules"
+  CHALLENGE ||--o{ READING_LOG : "measured by"
+
+  BOOK {
+    string id
+    string title
+    string author
+    string isbn
+    number totalPages
+    number currentPage
+    string coverUrl
+    string notes
+    object completion
+  }
+
+  READING_LOG {
+    string id
+    string bookId
+    date dateISO
+    number pages
+    number appliedPages
+    string note
+  }
+
+  SETTINGS {
+    number weeklyGoalPages
+    number minPagesForStreakDay
+  }
+
+  CHALLENGE {
+    string id
+    string type
+    string title
+    number target
+    boolean active
+  }
+```
+
+| Storage key                   | Content                                   | Repository            |
+| ----------------------------- | ----------------------------------------- | --------------------- |
+| `bookbuddy_books`             | Books                                     | `BookRepo`            |
+| `bookbuddy_reading_logs`      | Reading sessions                          | `LogRepo`             |
+| `bookbuddy_settings`          | Weekly goal and streak minimum            | `SettingsRepo`        |
+| `bookbuddy_challenges`        | Challenge state                           | `ChallengeRepo`       |
+| `bookbuddy_theme`             | `light`, `dark` or `system`               | `theme.js`            |
+| `bookbuddy_cover_cache`       | Cover search cache                        | `CoverService`        |
+| `bookbuddy_demo_initialized`  | Demo data flag (`sessionStorage`)         | `appStorage.js`       |
+
+The redesign keeps the existing `bookbuddy_*` keys, so updating the app needs no data migration.
+
+---
+
+## 🏗️ Architecture
 
 ```text
 BookBuddy/
-├── CLAUDE.md                        # Архитектурни и визуални правила за разработка
-├── README.md                        # Основна документация на проекта
-└── readme-ai-project/               # Корен на уеб приложението (сервира се от статичен сървър)
-    ├── index.html                   # Главен екран: Начало, Библиотека, Дневник, Брой и диалози
-    ├── form.html                    # Екран за добавяне и редактиране на книга
-    ├── favicon.svg                  # Векторна икона на приложението
-    ├── sw.js                        # Service Worker за офлайн кеш (bookbuddy-v2)
-    ├── styles/
-    │   └── style.css                # Дизайн токени, теми, компоненти, 3D книга, рафт и графики
-    ├── src/
-    │   ├── main.js                  # Контролер на началния екран, дневника, диалозите и демо данните
-    │   ├── form.js                  # Контролер на формата за добавяне/редакция на книга
-    │   ├── shelf.js                 # Интерактивен рафт, клавиатурна навигация и преглед на книга
-    │   ├── stats.js                 # Чисти функции за агрегации и статистика (UMD + ES module)
-    │   ├── issue.js                 # Годишен редакционен брой (#issue)
-    │   ├── motion.js                # Кинетични заглавия, count-up числа и печат „Прочетено“
-    │   ├── services/
-    │   │   ├── bookRepo.js          # CRUD операции за книги (bookbuddy_books)
-    │   │   ├── logRepo.js           # CRUD операции за читателски сесии (bookbuddy_reading_logs)
-    │   │   ├── settingsRepo.js      # Настройки за цели и серия (bookbuddy_settings)
-    │   │   └── challengeRepo.js     # Предизвикателства (bookbuddy_challenges)
-    │   └── utils/
-    │       ├── appStorage.js        # Изолация между localStorage и sessionStorage (?demo=1) + SW регистрация
-    │       ├── theme.js             # Управление на светла/тъмна/системна тема (bookbuddy_theme)
-    │       └── validate.js          # Валидация на форма и ISBN-10/ISBN-13
-    ├── tests/
-    │   └── stats.test.mjs           # Unit тестове за статистическия модул (Node.js)
-    └── docs/
-        ├── AI_CONTEXT.md            # Технически контекст и потоци от данни
-        ├── UI_STYLE.md              # Дизайн система, цветови и анимационни токени
-        ├── UI_REFERENCE.md          # Справочник на екраните, DOM структурите и компонентите
-        ├── mock/
-        │   └── bookbuddy_mockup_v4.html # Еталонен визуален мокъп v4 („Читалня нощем“)
-        └── shots/                   # Екранни снимки преди/след по етапи
+|-- CLAUDE.md                       # Development and design rules for AI agents
+|-- README.md
+`-- readme-ai-project/              # Web app root (served as static files)
+    |-- index.html                  # Home, Library, Journal, Issue and dialogs
+    |-- form.html                   # Add / edit book
+    |-- favicon.svg
+    |-- sw.js                       # Service worker, offline cache
+    |-- styles/
+    |   `-- style.css               # Tokens, themes, 3D book, shelf, charts
+    |-- src/
+    |   |-- main.js                 # Home, journal, dialogs, demo data
+    |   |-- form.js                 # Book form controller
+    |   |-- shelf.js                # Interactive shelf and keyboard navigation
+    |   |-- shelfLayout.js          # Spine size, color, tilt and row layout
+    |   |-- stats.js                # Pure statistics functions (UMD + ES module)
+    |   |-- issue.js                # Annual issue
+    |   |-- motion.js               # Kinetic titles, count-up numbers, "Прочетено" stamp
+    |   |-- coverSearch.js          # Cover search UI in the form
+    |   |-- services/
+    |   |   |-- bookRepo.js
+    |   |   |-- logRepo.js
+    |   |   |-- settingsRepo.js
+    |   |   |-- challengeRepo.js
+    |   |   `-- coverService.js     # Google Books + Open Library
+    |   `-- utils/
+    |       |-- appStorage.js       # localStorage / sessionStorage switch, SW registration
+    |       |-- theme.js            # Light / dark / system theme
+    |       `-- validate.js         # Form and ISBN validation
+    |-- tests/                      # Node.js unit tests
+    `-- docs/
+        |-- AI_CONTEXT.md           # Technical context and data flows
+        |-- UI_STYLE.md             # Design system, color and motion tokens
+        |-- UI_REFERENCE.md         # Screens, DOM structure, components
+        |-- COVERS.md               # Cover search service
+        |-- RELEASE_NOTES_DRAFT.md  # Release candidate notes and checks
+        |-- mock/                   # Approved visual mockups
+        `-- shots/                  # Screenshots by stage
 ```
+
+Scripts are loaded with classic `<script>` tags in a fixed order; repositories expose small global APIs, and `stats.js` works both in the browser and in Node.js tests.
 
 ---
 
-## Стартиране локално
+## 🧰 Technology Stack
 
-Приложението не изисква `npm install` или стъпка за компилация. Сервирай папката `readme-ai-project/` с произволен статичен HTTP сървър на порт `8094`:
+| Layer           | Technology                                                                 |
+| --------------- | -------------------------------------------------------------------------- |
+| Markup          | HTML5, native `<dialog>`, Popover API                                      |
+| Styles          | CSS3: custom properties, Grid, container queries, 3D transforms            |
+| Logic           | Vanilla JavaScript (ES6+), no framework, no build step                     |
+| Charts          | Hand-built SVG                                                             |
+| Typography      | Source Serif 4 and Inter (Google Fonts, Cyrillic) with system fallbacks    |
+| Data            | `localStorage`, `sessionStorage` for demo mode                             |
+| Covers          | Google Books API, Open Library Covers API                                  |
+| Offline         | Service Worker                                                             |
+| Tests           | Node.js built-in test runner (`node --test`)                               |
+| Hosting         | Netlify                                                                    |
+| Development     | AI-assisted (OpenAI Codex, Claude Code) with design mockups as exact targets |
+
+---
+
+## ♿ Accessibility and Motion
+
+* Every component works in light and dark theme with AA contrast.
+* All animations respect `prefers-reduced-motion: reduce`.
+* Kinetic titles keep the full text available to screen readers.
+* The year map has a hidden data table for screen readers.
+* Visible hover, focus and pressed states on every interactive element.
+* Shelf books are a single Tab stop with arrow-key navigation.
+* Icons are inline SVG, not emoji.
+
+---
+
+## 💻 Local Development Setup
+
+No `npm install` and no build are needed. Serve `readme-ai-project/` with any static server (the service worker needs `http://`, not `file://`):
 
 ```bash
-# Вариант 1: с npx serve
+# Option 1
 npx serve readme-ai-project -l 8094
 
-# Вариант 2: с Python
+# Option 2
 python -m http.server 8094 --directory readme-ai-project
 ```
 
-След стартиране отвори в браузър:
-- Лична библиотека: `http://127.0.0.1:8094/index.html`
-- Демо библиотека с готови данни: `http://127.0.0.1:8094/index.html?demo=1`
-- Форма за добавяне на книга: `http://127.0.0.1:8094/form.html`
+Open:
+
+```text
+http://127.0.0.1:8094/index.html            # personal library
+http://127.0.0.1:8094/index.html?demo=1     # demo library with sample data
+http://127.0.0.1:8094/form.html             # add a book
+```
 
 ---
 
-## Пускане на тестовете
-
-Чистите функции за статистиката и дневника (`readme-ai-project/src/stats.js`) са покрити с автоматизирани unit тестове за Node.js:
+## 🧪 Tests
 
 ```bash
 node --test readme-ai-project/tests/*.test.mjs
 ```
 
-Очакван изход: `ALL 8 TESTS PASSED.`
+| Test file                    | Covers                                              |
+| ---------------------------- | --------------------------------------------------- |
+| `stats.test.mjs`             | Aggregations, streaks, monthly and yearly stats     |
+| `coverService.test.mjs`      | Cover search, URL rules, cache, retries             |
+| `shelfLayout.test.mjs`       | Spine size, tilt, rows and stacks                   |
+| `sessionEffect.test.mjs`     | How sessions change book progress                   |
+| `markupBoundary.test.mjs`    | User text stays text (no HTML injection)            |
+| `serviceWorker.test.mjs`     | Offline cache install and update                    |
+
+Expected result: **30 passing, 0 failing**.
 
 ---
 
-## Планирано (не е част от текущата версия)
+## 🌍 Deployment
 
-Следните идеи от ранните концепции **не са имплементирани** в текущия код и са оставени за бъдещи етапи:
-- Потребителски акаунти, вход/регистрация и облачна синхронизация (в момента всички данни се пазят локално в браузъра).
-- Автоматично търсене на корици през Google Books API (текущата версия използва типографски корици и незадължителен ISBN преглед през Open Library).
-- Вграден таймер за отчитане на време за четене в реално време (сесиите се записват по дата и брой прочетени страници).
-- Експорт и импорт на библиотеката в JSON/CSV файл.
+| Setting           | Value                                   |
+| ----------------- | --------------------------------------- |
+| Platform          | Netlify                                 |
+| Live URL          | https://bookbuddy-bg.netlify.app/       |
+| Build command     | none                                    |
+| Publish directory | `readme-ai-project`                     |
+| Backend           | none                                    |
+| Secrets           | none required                           |
+
+An optional Google Books API key can be set through `window.BOOKBUDDY_CONFIG.googleBooksKey`. Browser keys are public, so restrict it to the Google Books API and the site’s referrers. No key is stored in the repository.
+
+---
+
+## 🧪 Quick Test Guide
+
+1. Open the demo library:
+
+   ```text
+   https://bookbuddy-bg.netlify.app/index.html?demo=1
+   ```
+
+2. On **Home**, check the current book, the 3D volume, the weekly goal, the streak, challenges and Top 5.
+3. Open **Библиотека**, move through the shelf with the arrow keys and press Enter on a book.
+4. Log a reading session and watch progress, streak and statistics update.
+5. Open **Дневник** and check the year map, the streak ring, the monthly rhythm and the reading notes.
+6. Open **Брой 2026** and check the yearly figures and the index of finished books.
+7. Click **Добави книга**, search for a title and pick a cover.
+8. Switch between light and dark theme in **Настройки**.
+
+---
+
+## ✅ Testing Checklist
+
+* Home loads with current book, goal, streak, challenges and Top 5.
+* Shelf groups books by status and supports keyboard navigation.
+* Book details open with cover, notes and sessions.
+* Sessions can be added, edited and deleted.
+* Finishing a book shows the „Прочетено“ stamp.
+* Journal charts render in both themes.
+* Annual issue shows correct totals for the selected year.
+* Cover search returns results and saves the chosen cover.
+* Form validation blocks invalid ISBN, pages and long notes.
+* Demo mode does not change the personal library.
+* App opens offline after the first visit.
+* No horizontal overflow at 390, 1024 and 1440 px.
+* All 30 unit tests pass.
+
+---
+
+## ✅ Project Status
+
+| Item                                   | Status            |
+| -------------------------------------- | ----------------- |
+| Book catalog (add, edit, delete)       | Done              |
+| Reading sessions and notes             | Done              |
+| Weekly goal, daily pulse and streak    | Done              |
+| Challenges and Top 5                   | Done              |
+| Home redesign „Читалня нощем“          | Done              |
+| Wooden bookshelf by approved prototype | Done              |
+| Journal and statistics observatory     | Done              |
+| Annual issue                           | Done              |
+| Cover search (Google Books, Open Library) | Done           |
+| Light / dark / system theme            | Done              |
+| Demo mode                              | Done              |
+| Offline service worker                 | Done              |
+| Unit tests (30)                        | Done              |
+| Release candidate on Netlify           | In progress       |
+
+### Planned
+
+* User accounts and cloud sync (today all data stays in the browser).
+* More reading formats: e-book (%), online (%), audio (time).
+* Reading timer for live sessions.
+* JSON / CSV export and import.
+* Content Security Policy and extra security headers on Netlify.
+
+---
+
+## 🧾 Project Information
+
+| Field       | Value                                                   |
+| ----------- | ------------------------------------------------------- |
+| Project     | BookBuddy                                               |
+| Type        | Bulgarian reading diary and personal library (client-side web app) |
+| Author      | Stefan Badev                                            |
+| Email       | [stefan.badev@yahoo.com](mailto:stefan.badev@yahoo.com) |
+| GitHub Repo | https://github.com/s-badev/BookBuddy                    |
+| Live URL    | https://bookbuddy-bg.netlify.app/                       |
+| Deployment  | Netlify                                                 |
+
+---
+
+## ⚠️ Notes
+
+* All data stays in the user’s browser. Clearing site data deletes the library, so there is no shared server data to protect or leak.
+* Google Books can return HTTP 429 without an API key; Open Library is used as the fallback.
+* Coverage of Bulgarian titles and editions varies between providers; ISBN and author help choose the right edition.
+* The app folder is named `readme-ai-project` for historical reasons; it is the web root.
+* Screenshots in `docs/shots` document each redesign stage, including before/after comparisons.
+
+---
+
+## 🎯 Conclusion
+
+BookBuddy is a framework-free reading diary that feels like a reading room: a real bookshelf, a 3D book, a statistics observatory drawn in SVG, an annual issue, real covers, offline support and tested statistics, all in plain HTML, CSS and JavaScript.
+
+The project demonstrates client-side data modeling, accessible UI, motion design with reduced-motion support, API integration with caching and fallbacks, offline support, automated tests and AI-assisted development guided by approved design mockups.
+
+Built by **Stefan Badev** as a personal project and portfolio piece in AI-assisted web development.
